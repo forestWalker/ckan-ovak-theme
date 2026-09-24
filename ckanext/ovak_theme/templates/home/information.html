@@ -9,15 +9,17 @@
   {% set page_title = 'Information' %}
 {% endif %}
 
+{% block subtitle %}{{ page_title }}{% endblock %}
+
 {% set info_page = content.information_page %}
 
 {% block content %}
 <section class="ovak-information-page">
 
-  <nav class="ovak-breadcrumbs" aria-label="Breadcrumb">
+  <nav class="ovak-breadcrumbs" aria-label="{{ 'Morzsamenü' if lang == 'hu' else 'Breadcrumb' }}">
     <a href="/">{{ info_page.breadcrumbs.home }}</a>
-    <span class="ovak-breadcrumbs__sep">›</span>
-    <span>{{ page_title }}</span>
+    <span class="ovak-breadcrumbs__sep" aria-hidden="true">›</span>
+    <span aria-current="page">{{ page_title }}</span>
   </nav>
 
   <header class="ovak-information-hero">

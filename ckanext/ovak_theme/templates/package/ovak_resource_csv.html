@@ -25,6 +25,8 @@
   {% endif %}
 {% endfor %}
 
+{% block subtitle %}{{ resource_title }} – {{ dataset_title }}{% endblock %}
+
 {% block page_class %} ovak-resource-page{% endblock %}
 
 {% block content %}
@@ -48,14 +50,14 @@
   .ovak-native-table-view #dtprv tr > th:first-child {
     display: none !important;
   }</style>
-  <nav class="ovak-breadcrumbs" aria-label="Breadcrumb">
+  <nav class="ovak-breadcrumbs" aria-label="{{ 'Morzsamenü' if lang == 'hu' else 'Breadcrumb' }}">
     <a href="/">{{ resource_page.breadcrumbs.home }}</a>
-    <span class="ovak-breadcrumbs__sep">›</span>
+    <span class="ovak-breadcrumbs__sep" aria-hidden="true">›</span>
     <a href="{{ h.url_for('dataset.search') }}">{{ resource_page.breadcrumbs.datasets }}</a>
-    <span class="ovak-breadcrumbs__sep">›</span>
+    <span class="ovak-breadcrumbs__sep" aria-hidden="true">›</span>
     <a href="{{ h.url_for(package.type ~ '.read', id=package.name) }}">{{ dataset_title }}</a>
-    <span class="ovak-breadcrumbs__sep">›</span>
-    <span>{{ resource_title }}</span>
+    <span class="ovak-breadcrumbs__sep" aria-hidden="true">›</span>
+    <span aria-current="page">{{ resource_title }}</span>
   </nav>
 
   <section class="ovak-resource-hero">
@@ -87,13 +89,13 @@
 
   <section class="ovak-resource-tab-row" id="ovak-resource-tabs">
     <div class="ovak-resource-tab-row__primary" role="tablist" aria-label="{{ 'Erőforrásnézetek' if lang == 'hu' else 'Resource views' }}">
-      <button type="button" class="ovak-resource-tab is-active" data-ovak-tab="table" role="tab" aria-selected="true">
+      <button type="button" class="ovak-resource-tab is-active" id="ovak-tab-table" data-ovak-tab="table" role="tab" aria-selected="true" aria-controls="ovak-panel-table" tabindex="0">
         <span class="ovak-resource-tab__label">
           {{ resource_page.views.table if resource_page.views and resource_page.views.table else 'Table' }}
         </span>
       </button>
 
-      <button type="button" class="ovak-resource-tab" data-ovak-tab="plugin-charts" role="tab" aria-selected="false">
+      <button type="button" class="ovak-resource-tab" id="ovak-tab-charts" data-ovak-tab="plugin-charts" role="tab" aria-selected="false" aria-controls="ovak-panel-charts" tabindex="-1">
         <span class="ovak-resource-tab__label">
           {{ 'Grafikonok' if lang == 'hu' else 'Charts' }}
         </span>
@@ -108,7 +110,7 @@
     </button>
   </section>
   <section class="ovak-resource-view-body">
-    <div class="ovak-resource-panel is-active" data-ovak-panel="table">
+    <div class="ovak-resource-panel is-active" id="ovak-panel-table" data-ovak-panel="table" role="tabpanel" aria-labelledby="ovak-tab-table" tabindex="0">
       <div class="ovak-table-card ovak-native-resource-view">
         {% if table_views|length > 0 %}
           {% set table_view = table_views[0] %}
@@ -127,7 +129,7 @@
       </div>
     </div>
 
-    <div class="ovak-resource-panel" data-ovak-panel="plugin-charts">
+    <div class="ovak-resource-panel" id="ovak-panel-charts" data-ovak-panel="plugin-charts" role="tabpanel" aria-labelledby="ovak-tab-charts" tabindex="0" hidden>
       <div class="ovak-chart-card">
         {% if chart_views|length > 0 %}
           <div class="ovak-plugin-chart-actions">
@@ -135,7 +137,8 @@
               <button
                 type="button"
                 class="ovak-plugin-chart-button{% if loop.first %} is-active{% endif %}"
-                data-ovak-chart-view="{{ view.id }}">
+                data-ovak-chart-view="{{ view.id }}"
+                aria-pressed="{{ 'true' if loop.first else 'false' }}">
                 {{ view.title or view.view_type }}
               </button>
             {% endfor %}
@@ -145,7 +148,8 @@
             <div
               class="ovak-plugin-chart-panel{% if loop.first %} is-active{% endif %}"
               data-ovak-chart-panel="{{ view.id }}"
-              data-ovak-chart-src="{{ h.url_for(package.type ~ '.read', id=package.name) }}/resource/{{ resource.id }}/view/{{ view.id }}">
+              data-ovak-chart-src="{{ h.url_for(package.type ~ '.read', id=package.name) }}/resource/{{ resource.id }}/view/{{ view.id }}"
+              data-ovak-chart-title="{{ view.title or view.view_type }}"{% if not loop.first %} hidden{% endif %}>
               <div class="ovak-chart-loading">
                 {{ 'Grafikon betöltése...' if lang == 'hu' else 'Loading chart...' }}
               </div>
@@ -163,7 +167,7 @@
   <div class="ovak-api-modal" id="ovak-api-modal" hidden>
     <div class="ovak-api-modal__backdrop" data-ovak-api-close></div>
 
-    <section class="ovak-api-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="ovak-api-modal-title">
+    <section class="ovak-api-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="ovak-api-modal-title" tabindex="-1">
       <button type="button" class="ovak-api-modal__close" data-ovak-api-close aria-label="{{ 'Bezárás' if lang == 'hu' else 'Close' }}">×</button>
 
       <h2 id="ovak-api-modal-title">
@@ -180,19 +184,19 @@
         <table class="ovak-api-table">
           <tbody>
             <tr>
-              <th>{{ 'Létrehozás' if lang == 'hu' else 'Create' }}</th>
+              <th scope="row">{{ 'Létrehozás' if lang == 'hu' else 'Create' }}</th>
               <td><code>{{ h.url_for('api.action', logic_function='datastore_create', ver=3, qualified=True) }}</code></td>
             </tr>
             <tr>
-              <th>{{ 'Frissítés / beszúrás' if lang == 'hu' else 'Update / Insert' }}</th>
+              <th scope="row">{{ 'Frissítés / beszúrás' if lang == 'hu' else 'Update / Insert' }}</th>
               <td><code>{{ h.url_for('api.action', logic_function='datastore_upsert', ver=3, qualified=True) }}</code></td>
             </tr>
             <tr>
-              <th>{{ 'Lekérdezés' if lang == 'hu' else 'Query' }}</th>
+              <th scope="row">{{ 'Lekérdezés' if lang == 'hu' else 'Query' }}</th>
               <td><code>{{ h.url_for('api.action', logic_function='datastore_search', ver=3, qualified=True) }}</code></td>
             </tr>
             <tr>
-              <th>{{ 'SQL lekérdezés' if lang == 'hu' else 'SQL query' }}</th>
+              <th scope="row">{{ 'SQL lekérdezés' if lang == 'hu' else 'SQL query' }}</th>
               <td><code>{{ h.url_for('api.action', logic_function='datastore_search_sql', ver=3, qualified=True) }}</code></td>
             </tr>
           </tbody>
@@ -236,13 +240,13 @@ document.addEventListener('DOMContentLoaded', function () {
       var isActive = btn.getAttribute('data-ovak-tab') === tabName;
       btn.classList.toggle('is-active', isActive);
       btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+      btn.setAttribute('tabindex', isActive ? '0' : '-1');
     });
 
     document.querySelectorAll('[data-ovak-panel]').forEach(function (panel) {
-      panel.classList.toggle(
-        'is-active',
-        panel.getAttribute('data-ovak-panel') === tabName
-      );
+      var isActive = panel.getAttribute('data-ovak-panel') === tabName;
+      panel.classList.toggle('is-active', isActive);
+      panel.hidden = !isActive;
     });
 
     window.setTimeout(function () {
@@ -341,7 +345,7 @@ document.addEventListener('DOMContentLoaded', function () {
     iframe.src = src;
     iframe.className = 'ovak-plugin-chart-frame';
     iframe.setAttribute('loading', 'lazy');
-    iframe.setAttribute('title', 'Chart view');
+    iframe.setAttribute('title', (panel.getAttribute('data-ovak-chart-title') || '{{ 'Grafikon' if lang == 'hu' else 'Chart' }}'));
     iframe.style.width = '100%';
     iframe.style.minHeight = '560px';
     iframe.style.border = '0';
@@ -420,6 +424,20 @@ document.addEventListener('DOMContentLoaded', function () {
         scheduleTableResize();
       }
     });
+
+    btn.addEventListener('keydown', function (event) {
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-ovak-tab]'));
+      var index = tabs.indexOf(this);
+      var nextIndex = null;
+      if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+      if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+      if (event.key === 'Home') nextIndex = 0;
+      if (event.key === 'End') nextIndex = tabs.length - 1;
+      if (nextIndex === null) return;
+      event.preventDefault();
+      tabs[nextIndex].click();
+      tabs[nextIndex].focus();
+    });
   });
 
   document.querySelectorAll('[data-ovak-chart-view]').forEach(function (button) {
@@ -429,14 +447,15 @@ document.addEventListener('DOMContentLoaded', function () {
       var viewId = this.getAttribute('data-ovak-chart-view');
 
       document.querySelectorAll('[data-ovak-chart-view]').forEach(function (btn) {
-        btn.classList.toggle('is-active', btn === button);
+        var isActive = btn === button;
+        btn.classList.toggle('is-active', isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
       });
 
       document.querySelectorAll('[data-ovak-chart-panel]').forEach(function (panel) {
-        panel.classList.toggle(
-          'is-active',
-          panel.getAttribute('data-ovak-chart-panel') === viewId
-        );
+        var isActive = panel.getAttribute('data-ovak-chart-panel') === viewId;
+        panel.classList.toggle('is-active', isActive);
+        panel.hidden = !isActive;
       });
 
       window.setTimeout(loadActivePluginChart, 80);
@@ -445,15 +464,26 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   var apiModal = document.getElementById('ovak-api-modal');
+  var modalOpener = null;
+  var inertElements = [];
 
-  function openApiModal() {
+  function openApiModal(event) {
 
     if (!apiModal) {
       return;
     }
 
+    modalOpener = event && event.currentTarget ? event.currentTarget : document.activeElement;
     apiModal.hidden = false;
     document.body.classList.add('ovak-api-modal-open');
+    inertElements = [];
+    document.querySelectorAll('.ovak-homepage > *, #main-content > *').forEach(function (element) {
+      if (element === apiModal || element.contains(apiModal) || apiModal.contains(element)) return;
+      element.inert = true;
+      inertElements.push(element);
+    });
+    var dialog = apiModal.querySelector('[role="dialog"]');
+    if (dialog) dialog.focus();
   }
 
   function closeApiModal() {
@@ -464,6 +494,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     apiModal.hidden = true;
     document.body.classList.remove('ovak-api-modal-open');
+    inertElements.forEach(function (element) { element.inert = false; });
+    inertElements = [];
+    if (modalOpener && document.contains(modalOpener)) modalOpener.focus();
   }
 
   document.querySelectorAll('[data-ovak-api-open]').forEach(function (button) {
@@ -476,8 +509,26 @@ document.addEventListener('DOMContentLoaded', function () {
 
   document.addEventListener('keydown', function (event) {
 
+    if (!apiModal || apiModal.hidden) return;
+
     if (event.key === 'Escape') {
+      event.preventDefault();
       closeApiModal();
+      return;
+    }
+
+    if (event.key === 'Tab') {
+      var focusable = Array.prototype.slice.call(apiModal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+      if (!focusable.length) return;
+      var first = focusable[0];
+      var last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || document.activeElement.getAttribute('role') === 'dialog')) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     }
   });
 

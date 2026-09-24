@@ -23,6 +23,8 @@
 
 {% set current_sort = request.args.get('sort', 'score desc, metadata_modified desc') %}
 
+{% block subtitle %}{{ page_title }}{% endblock %}
+
 {% block page_class %} ovak-datasets-page ovak-datasets-page--simple{% endblock %}
 
 {% block content %}
@@ -31,7 +33,7 @@
     <p class="ovak-datasets-hero__text">{{ page_intro }}</p>
   </section>
 
-  <section class="ovak-simple-searchbar">
+  <section class="ovak-simple-searchbar" aria-label="{{ dataset_search_placeholder }}">
     <div class="ovak-simple-search">
       <span class="ovak-simple-search__icon">⌕</span>
       <input

@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', function () {
       e.preventDefault();
       const targetLang = this.getAttribute('data-target-lang');
       document.cookie = 'ovak_lang=' + targetLang + '; path=/; max-age=31536000; SameSite=Lax';
-      window.location.reload();
+      window.location.href = this.href;
     });
   }
 
@@ -61,35 +61,63 @@ document.addEventListener('DOMContentLoaded', function () {
   if (slideshow) {
     const slides = Array.from(slideshow.querySelectorAll('.ovak-hero-slide'));
     const dots = Array.from(slideshow.querySelectorAll('[data-ovak-slide-dot]'));
+    const toggle = slideshow.querySelector('[data-ovak-slideshow-toggle]');
+    const toggleLabel = slideshow.querySelector('[data-ovak-slideshow-toggle-label]');
     if (slides.length > 1) {
       let activeSlide = 0;
-      let isPaused = false;
+      let isPaused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function updateToggle() {
+        if (!toggle) return;
+        const label = isPaused ? toggle.getAttribute('data-play-label') : toggle.getAttribute('data-pause-label');
+        toggle.setAttribute('aria-pressed', isPaused ? 'true' : 'false');
+        toggle.setAttribute('aria-label', label);
+        toggle.querySelector('[aria-hidden="true"]').textContent = isPaused ? '▶' : 'Ⅱ';
+        if (toggleLabel) toggleLabel.textContent = label;
+      }
 
       function setActiveSlide(nextSlide) {
         slides[activeSlide].classList.remove('is-active');
+        slides[activeSlide].hidden = true;
         if (dots[activeSlide]) {
           dots[activeSlide].classList.remove('is-active');
+          dots[activeSlide].removeAttribute('aria-current');
         }
         activeSlide = nextSlide;
+        slides[activeSlide].hidden = false;
         slides[activeSlide].classList.add('is-active');
         if (dots[activeSlide]) {
           dots[activeSlide].classList.add('is-active');
+          dots[activeSlide].setAttribute('aria-current', 'true');
         }
       }
 
       dots.forEach(function (dot, index) {
         dot.addEventListener('click', function () {
           setActiveSlide(index);
+          isPaused = true;
+          updateToggle();
         });
       });
 
+      if (toggle) {
+        toggle.addEventListener('click', function () {
+          isPaused = !isPaused;
+          updateToggle();
+        });
+      }
+
       slideshow.addEventListener('mouseenter', function () {
         isPaused = true;
+        updateToggle();
       });
 
-      slideshow.addEventListener('mouseleave', function () {
-        isPaused = false;
+      slideshow.addEventListener('focusin', function () {
+        isPaused = true;
+        updateToggle();
       });
+
+      updateToggle();
 
       window.setInterval(function () {
         if (!isPaused) {

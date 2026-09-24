@@ -153,13 +153,13 @@ def read_json_file(filename: str) -> dict:
 def get_current_lang() -> str:
     request = toolkit.request
 
-    cookie_lang = request.cookies.get("ovak_lang")
-    if cookie_lang in ("hu", "en"):
-        return cookie_lang
-
     query_lang = request.args.get("lang")
     if query_lang in ("hu", "en"):
         return query_lang
+
+    cookie_lang = request.cookies.get("ovak_lang")
+    if cookie_lang in ("hu", "en"):
+        return cookie_lang
 
     return "en"
 

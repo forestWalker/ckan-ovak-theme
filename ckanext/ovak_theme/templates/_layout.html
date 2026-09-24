@@ -16,11 +16,22 @@
   {% set content = h.ovak_read_json_file('homepage_en.json') %}
 {% endif %}
 
+{% block htmltag %}<html lang="{{ lang }}">{% endblock %}
+
+{% block title %}
+  {%- block subtitle %}{% endblock -%}
+  {%- if self.subtitle()|trim %} – {% endif -%}
+  {{- content.portal_title -}}
+{% endblock %}
+
 {% block page %}
 <section class="ovak-homepage{% block page_class %}{% endblock %}">
+  <a class="ovak-skip-link" href="#main-content">
+    {{ 'Ugrás a fő tartalomra' if lang == 'hu' else 'Skip to main content' }}
+  </a>
   {% include "partials/header.html" %}
 
-  <main class="ovak-container">
+  <main class="ovak-container" id="main-content" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
 

@@ -9,12 +9,14 @@
   {% set page_title = 'Visualizations' %}
 {% endif %}
 
+{% block subtitle %}{{ page_title }}{% endblock %}
+
 {% block content %}
   <section class="ovak-visualizations-page">
-    <nav class="ovak-breadcrumbs" aria-label="Breadcrumb">
-      <a href="/">Home</a>
-      <span class="ovak-breadcrumbs__sep">›</span>
-      <span>{{ page_title }}</span>
+    <nav class="ovak-breadcrumbs" aria-label="{{ 'Morzsamenü' if lang == 'hu' else 'Breadcrumb' }}">
+      <a href="/">{{ 'Kezdőlap' if lang == 'hu' else 'Home' }}</a>
+      <span class="ovak-breadcrumbs__sep" aria-hidden="true">›</span>
+      <span aria-current="page">{{ page_title }}</span>
     </nav>
 
     <header class="ovak-visualizations-hero">
@@ -31,12 +33,19 @@
       <div class="ovak-visualizations-embed-placeholder" id="ovak-visualizations-embed">
         <iframe
           src="https://stids-visualization.ovakszeged.hu/home"
+          title="{{ 'STiDS interaktív vizualizációs alkalmazás' if lang == 'hu' else 'STiDS interactive visualization application' }}"
           width="100%"
           height="100%"
           frameborder="0"
           allowfullscreen>
         </iframe>
       </div>
+      <p class="ovak-embed-alternative">
+        <a href="https://stids-visualization.ovakszeged.hu/home" target="_blank" rel="noopener">
+          {{ 'A vizualizáció megnyitása külön oldalon' if lang == 'hu' else 'Open the visualization on a separate page' }}
+          <span class="visually-hidden">{{ '(új ablakban)' if lang == 'hu' else '(opens in a new window)' }}</span>
+        </a>
+      </p>
     </section>
   </section>
 {% endblock %}

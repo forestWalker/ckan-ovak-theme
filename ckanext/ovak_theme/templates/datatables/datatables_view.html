@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 
-{% block title %}{{ h.dataset_display_name(package)}}&mdash;{{ h.resource_display_name(resource)}} - {{ super() }}{% endblock %}
+{% set ovak_lang = h.ovak_get_current_lang() %}
+{% set ovak_content = h.ovak_read_json_file('homepage_hu.json' if ovak_lang == 'hu' else 'homepage_en.json') %}
+{% block htmltag %}<html lang="{{ ovak_lang }}">{% endblock %}
+{% block title %}{{ h.dataset_display_name(package)}} – {{ h.resource_display_name(resource)}} – {{ ovak_content.portal_title }}{% endblock %}
 {% block bodytag %}
   {{- super() -}}
   class="dt-view"
@@ -36,13 +39,17 @@
       data-ckanfilters="{{ request.args.get('filters', '')|e }}"
       data-responsive-flag="{{ resource_view.get('responsive')|lower }}"
       data-page-length-choices="{{ page_length_choices }}"
+      aria-label="{{ h.dataset_display_name(package) }} – {{ h.resource_display_name(resource) }}"
       data-resource-url="{{ h.url_for('resource.read', id=package.name, resource_id=resource.id ) }}">
+    <caption class="ovak-visually-hidden">
+      {{ h.dataset_display_name(package) }} – {{ h.resource_display_name(resource) }}
+    </caption>
     <thead>
       <tr>
-        <th class="all" data-name="_id">_id</th>
+        <th class="all" data-name="_id" scope="col" role="columnheader">_id</th>
         {% for field in datadictionary -%}
           {% if 'show_fields' not in resource_view or field.id in resource_view.show_fields -%}
-            <th scope="col">
+            <th scope="col" role="columnheader">
             {%- if data_dictionary_labels and field.info is defined and field.info.label|length -%}
               {{ field.info.label|replace(" ", nbspval) }}
             {%- else -%}
@@ -55,10 +62,10 @@
             &nbsp;</th>
           {%- endif %}
         {% endfor -%}
-       <th id="_colspacer">colspacer</th>
+       <th id="_colspacer" aria-hidden="true"></th>
       </tr>
       <tr>
-        <th><button id="refit-button" class="btn btn-default" title="{{- _('Refit') -}}" onclick="fitColText()"><i class="fa fa-text-width"></i></button></th>
+        <th><button id="refit-button" class="btn btn-default" title="{{- _('Refit') -}}" aria-label="{{- _('Refit') -}}" onclick="fitColText()"><i class="fa fa-text-width" aria-hidden="true"></i></button></th>
         {% for field in datadictionary -%}
           {% if 'show_fields' not in resource_view or field.id in resource_view.show_fields -%}
             <th id="cdx{{ loop.index }}" class="fhead" data-type="{{ field.type }}">
@@ -66,7 +73,7 @@
             </th>
           {% endif -%}
         {% endfor -%}
-       <th id="_colspacerfilter" class="none"></th>
+       <th id="_colspacerfilter" class="none" aria-hidden="true"></th>
       </tr>
     </thead>
     <tbody>
@@ -100,12 +107,47 @@
 
     var dataTable = jq(table).DataTable();
 
+    function applyAccessibility() {
+      document.querySelectorAll('thead input, thead select').forEach(function (control) {
+        var owningTable = control.closest('table');
+        var headerCells = owningTable ? Array.prototype.slice.call(owningTable.querySelectorAll('thead tr:first-child th')) : [];
+        var filterCell = control.closest('th');
+        var columnIndex = filterCell ? filterCell.cellIndex : -1;
+        var header = columnIndex >= 0 ? headerCells[columnIndex] : null;
+        var columnName = header ? header.textContent.replace(/\s+/g, ' ').trim() : '';
+        if (!columnName && control.id) columnName = control.id.replace(/^dtcol-/, '').replace(/-\d+$/, '').replace(/-/g, ' ');
+        var label = (document.documentElement.lang === 'hu' ? 'Szűrés: ' : 'Filter: ') + columnName;
+        control.setAttribute('aria-label', label);
+        control.setAttribute('title', label);
+      });
+
+      document.querySelectorAll('thead tr:first-child th, thead tr:first-child td').forEach(function (header) {
+        header.setAttribute('role', 'columnheader');
+      });
+
+      document.querySelectorAll('table.dataTable').forEach(function (candidate) {
+        if (candidate !== table) {
+          candidate.setAttribute('aria-hidden', 'true');
+          candidate.querySelectorAll('a, button, input, select, textarea, [tabindex]').forEach(function (item) {
+            item.setAttribute('tabindex', '-1');
+          });
+        }
+      });
+
+      document.querySelectorAll('button[title], a[title]').forEach(function (control) {
+        if (!control.hasAttribute('aria-label')) control.setAttribute('aria-label', control.getAttribute('title'));
+        control.querySelectorAll('.fa').forEach(function (icon) { icon.setAttribute('aria-hidden', 'true'); });
+      });
+    }
+
     // Reset a previously saved broken visibility state, then hide only the
     // technical columns through the DataTables API. This keeps scroll/fixed
     // header clones in sync instead of hiding their cells by raw indexes.
     dataTable.columns().visible(true, false);
     dataTable.columns(technicalColumns).visible(false, false);
     dataTable.columns.adjust().draw(false);
+    applyAccessibility();
+    dataTable.on('draw.dt column-visibility.dt responsive-resize.dt', applyAccessibility);
 
     if (dataTable.state && dataTable.state.save) {
       dataTable.state.save();
@@ -140,4 +182,23 @@
   {% asset 'ckanext-datatablesview/main-css' %}
   {% asset 'ckanext-datatablesview/main-js' %}
 {% endblock %}
-{% block custom_styles %}{% endblock %}
+{% block custom_styles %}
+  <style>
+    .ovak-visually-hidden {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+    :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+      outline: 3px solid #f6b900 !important;
+      outline-offset: 2px !important;
+      box-shadow: 0 0 0 2px #083f4f !important;
+    }
+  </style>
+{% endblock %}

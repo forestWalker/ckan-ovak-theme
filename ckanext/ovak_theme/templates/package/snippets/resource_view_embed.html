@@ -1,0 +1,14 @@
+{% ckan_extends %}
+
+{% set ovak_lang = h.ovak_get_current_lang() %}
+{% set ovak_content = h.ovak_read_json_file('homepage_hu.json' if ovak_lang == 'hu' else 'homepage_en.json') %}
+
+{% block htmltag %}<html lang="{{ ovak_lang }}">{% endblock %}
+
+{% block title %}
+  {{- resource_view.title or h.resource_display_name(resource) -}}
+  {{- ' – ' -}}
+  {{- h.resource_display_name(resource) -}}
+  {{- ' – ' -}}
+  {{- ovak_content.portal_title -}}
+{% endblock %}

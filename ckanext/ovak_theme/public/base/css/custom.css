@@ -3853,3 +3853,114 @@ body {
   display: none !important;
   margin: 0 !important;
 }
+
+/* WCAG 2.1 AA accessibility layer */
+.ovak-skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 10000;
+  padding: 10px 16px;
+  border: 3px solid #ffffff;
+  border-radius: 6px;
+  background: #083f4f;
+  color: #ffffff;
+  font-weight: 800;
+  transform: translateY(-160%);
+  transition: transform 0.15s ease;
+}
+
+.ovak-skip-link:focus {
+  color: #ffffff;
+  transform: translateY(0);
+}
+
+.visually-hidden,
+.ovak-visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.ovak-homepage :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid #f6b900 !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 2px #083f4f !important;
+}
+
+#main-content:focus {
+  outline: none;
+}
+
+.ovak-hero-controls {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transform: translateX(-50%);
+}
+
+.ovak-hero-controls .ovak-hero-dots {
+  position: static;
+  transform: none;
+}
+
+.ovak-hero-dot {
+  box-sizing: border-box;
+  min-width: 28px;
+  width: 28px;
+  height: 28px;
+  border: 8px solid rgba(8, 63, 79, 0.82);
+  background: #ffffff;
+}
+
+.ovak-hero-dot.is-active {
+  width: 40px;
+  background: #f6b900;
+}
+
+.ovak-hero-pause {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: #083f4f;
+  color: #ffffff;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.ovak-resource-panel[hidden],
+.ovak-plugin-chart-panel[hidden],
+.ovak-hero-slide[hidden],
+.ovak-api-modal[hidden] {
+  display: none !important;
+}
+
+.ovak-embed-alternative {
+  margin-top: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ovak-homepage *,
+  .ovak-homepage *::before,
+  .ovak-homepage *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
