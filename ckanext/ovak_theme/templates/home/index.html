@@ -84,23 +84,12 @@
     </div>
   </section>
 
-  <section class="ovak-home-grid">
-    <article class="ovak-summary">
+  <section class="ovak-summary" aria-labelledby="ovak-summary-title">
+    <div>
       <div class="ovak-section-kicker">{{ content.home_cards.summary_kicker }}</div>
-      <h2>{{ content.summary.title }}</h2>
-      <div class="ovak-scrollable-copy">
-        <p>{{ content.summary.body }}</p>
-      </div>
-    </article>
-
-    <article class="ovak-news-card">
-      <div class="ovak-section-kicker">{{ content.home_cards.news_kicker }}</div>
-      <h2>{{ content.news.title }}</h2>
-      <div class="ovak-news-card__date">{{ content.news.date }}</div>
-      <div class="ovak-scrollable-copy">
-        <p>{{ content.news.body }}</p>
-      </div>
-    </article>
+      <h2 id="ovak-summary-title">{{ content.summary.title }}</h2>
+    </div>
+    <p>{{ content.summary.body }}</p>
   </section>
 
   <section class="ovak-feature-strip">

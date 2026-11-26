@@ -75,11 +75,6 @@ def _fallback_content(filename: str) -> dict:
             "title": "Missing summary",
             "body": ""
         },
-        "news": {
-            "title": "Missing news",
-            "date": "",
-            "body": ""
-        },
         "dataset_detail_page": {
             "breadcrumbs": {
                 "home": "Home",
@@ -145,8 +140,6 @@ def read_json_file(filename: str) -> dict:
         fallback["portal_title"] = "JSON read error"
         fallback["summary"]["title"] = "Error loading summary"
         fallback["summary"]["body"] = str(e)
-        fallback["news"]["title"] = "Error loading news"
-        fallback["news"]["body"] = str(e)
         return fallback
 
 
