@@ -1,1 +1,7 @@
-{# Add the analytics provider's head snippet here when it is ready to be enabled. #}
+{% set public_page = request.endpoint in ['home.index', 'dataset.search', 'ovak_theme.visualizations', 'ovak_theme.information'] %}
+{% set public_dataset = request.endpoint in ['dataset.read', 'ovak_theme.ovak_resource_page']
+  and pkg_dict is defined and pkg_dict.private is sameas false %}
+{% if not g.user and (public_page or public_dataset) %}
+  <script src="{{ h.url_for_static('/base/javascript/ovak-analytics.js') }}"
+          data-ovak-ga4-id="G-ZVR5LNTR98" defer></script>
+{% endif %}
