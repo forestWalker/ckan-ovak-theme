@@ -200,6 +200,10 @@ def information_page():
     return toolkit.render("home/information.html")
 
 
+def imprint_page():
+    return toolkit.render("home/imprint.html")
+
+
 def ovak_resource_page(dataset_name: str, resource_id: str):
     context = {
         "user": getattr(toolkit.g, "user", None),
@@ -268,6 +272,12 @@ class OvakThemePlugin(plugins.SingletonPlugin):
             "/information",
             "information",
             information_page
+        )
+
+        blueprint.add_url_rule(
+            "/impresszum",
+            "imprint",
+            imprint_page
         )
 
         blueprint.add_url_rule(

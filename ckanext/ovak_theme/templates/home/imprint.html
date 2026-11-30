@@ -1,0 +1,43 @@
+{% extends "_layout.html" %}
+
+{% set lang = h.ovak_get_current_lang() %}
+{% set page_title = 'Impresszum' if lang == 'hu' else 'Legal notice' %}
+
+{% block subtitle %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<nav class="ovak-breadcrumbs" aria-label="{{ 'Morzsamenü' if lang == 'hu' else 'Breadcrumb' }}">
+  <a href="{{ h.url_for('home.index', lang=lang) }}">{{ 'Kezdőlap' if lang == 'hu' else 'Home' }}</a>
+  <span class="ovak-breadcrumbs__sep" aria-hidden="true">›</span>
+  <span aria-current="page">{{ page_title }}</span>
+</nav>
+
+<article class="ovak-information-article">
+  <h1>{{ page_title }}</h1>
+  <p class="ovak-information-article__lead">{{ content.portal_title }}</p>
+
+  <section class="ovak-information-section">
+    <h2>{{ 'Önkormányzati elérhetőségek' if lang == 'hu' else 'Municipal contact details' }}</h2>
+    <p>
+      <span lang="hu">Szeged Megyei Jogú Város Önkormányzata</span><br>
+      <span lang="hu">6720 Szeged, Széchenyi tér 10.</span><br>
+      {{ 'Központi e-mail-cím' if lang == 'hu' else 'General email' }}
+      <a href="mailto:info@szegedvaros.hu">info@szegedvaros.hu</a><br>
+      {{ 'Központi telefon' if lang == 'hu' else 'Main telephone' }}
+      <a href="tel:+3662564364">+36 62 564 364</a><br>
+      <a href="https://www.szegedvaros.hu/">{{ 'Szeged város hivatalos honlapja' if lang == 'hu' else 'Official website of the City of Szeged' }}</a>
+    </p>
+  </section>
+
+  <section class="ovak-information-section">
+    <h2>{{ 'Az adatok felhasználása' if lang == 'hu' else 'Data reuse' }}</h2>
+    <p>
+      {% if lang == 'hu' %}
+        Az adatok felhasználási feltételeiről az adott adatkészlet adatlapján feltüntetett licenc ad tájékoztatást.
+      {% else %}
+        For the terms of reuse, refer to the licence listed on the individual dataset page.
+      {% endif %}
+    </p>
+  </section>
+</article>
+{% endblock %}

@@ -6,6 +6,10 @@
     </div>
 
     <div class="ovak-footer__links">
+      <a href="{{ h.url_for('ovak_theme.imprint', lang=lang) }}">
+        {{ 'Impresszum' if lang == 'hu' else 'Legal notice' }}
+      </a>
+
       <a href="https://data.primariatm.ro/" target="_blank" rel="noopener noreferrer">
         Timisoara dataportal
       </a>
